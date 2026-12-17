@@ -18,6 +18,7 @@ import {
     getUserAttributeMetadata,
     patchChangeUser,
     postChangePasswordForUser,
+    postChangePasswordForUserLogoutEverywhere,
     postNewUser,
     postSendResetPasswordEmailForUser,
 } from "@services/UserManagement";
@@ -118,6 +119,19 @@ it("changes a user password", async () => {
     await postChangePasswordForUser("jane", "secret");
 
     expect(PostWithOptionalResponse).toHaveBeenCalledWith("/api/admin/users/jane/password/change", {
+        password: "secret",
+    });
+});
+
+it("changes a user password and signs them out everywhere", async () => {
+    vi.mocked(PostWithWarning).mockResolvedValue({ warning: "user_password_change_logout_incomplete" });
+
+    await expect(postChangePasswordForUserLogoutEverywhere("jane", "secret")).resolves.toEqual({
+        warning: "user_password_change_logout_incomplete",
+    });
+
+    expect(PostWithWarning).toHaveBeenCalledWith("/api/admin/users/jane/password/change", {
+        logout_everywhere: true,
         password: "secret",
     });
 });

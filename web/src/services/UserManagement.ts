@@ -77,6 +77,15 @@ export async function postChangePasswordForUser(username: string, password: stri
     );
 }
 
+export async function postChangePasswordForUserLogoutEverywhere(username: string, password: string) {
+    return withAdminElevation(() =>
+        PostWithWarning(`${AdminUserRestPath}/${encodeURIComponent(username)}${AdminChangePasswordRestSubPath}`, {
+            logout_everywhere: true,
+            password,
+        }),
+    );
+}
+
 export async function postSendResetPasswordEmailForUser(username: string) {
     return withAdminElevation(() =>
         PostWithOptionalResponse(
